@@ -1,1 +1,255 @@
-6주치 계획
+# Bio Scan 6주 계획
+
+---
+
+### 00. 프로젝트 개요
+
+BioScan AI는 환자의 건강정보와 생활습관 데이터를 기반으로
+향후 5년 이내 질환 발생 위험도와 기대수명을 추정하는 AI 기반 건강 예측 및 관리 서비스이다.
+머신러닝과 딥러닝을 활용하여 개인별 건강 위험 요인을 분석하고 맞춤형 생활습관 개선 방향을 제시함으로써
+질환 예방과 장기적인 건강 관리를 지원하는 것을 목표로 한다.
+
+
+**주요 기능**
+
+| 주요 기능          | 세부 내용                                     |
+| ------------------ | --------------------------------------------- |
+| 건강정보 입력      | 신체정보 및 건강검진 수치와 생활습관 입력     |
+| 질환 위험도 예측   | 향후 5년 이내 주요 질환 발생 위험도 예측      |
+| 기대수명 추정      | 개인별 건강정보 기반 기대수명 추정            |
+| 위험 요인 분석     | 질환 발생에 영향을 미치는 주요 위험 요인 분석 |
+| 생활습관 개선 제안 | 개인별 맞춤형 건강 관리 방향 제시             |
+| 건강 시나리오 분석 | 생활습관 변화에 따른 질환 위험도 변화 추정    |
+| 건강 리포트        | 예측 결과 및 주요 위험 요인 시각화            |
+
+---
+
+### 01. 전체 아키텍처
+
+```
+직접 입력 		PDF 		사진
+ 	|			 |           |
+    --------------------------
+    			 |
+    OCR and NLP and PDF parsing
+      (검사 항목 및 수치 추출)
+      			 |
+     사용자 확인 및 데이터 검증 
+(단위 변환 or 입력값 검증 or 데이터 전처리)
+			     |
+           --------------  
+           |			|
+       질환 예측	    생존율 분석        
+  (LR XGBoost MLP) (Cox DeepSurv)
+  				 |
+        XAI 건강 개선 추천 엔진
+  (SHAP or 검증된 의료 지침 기반 규칙)
+  			     |
+    React 기반 건강 분석 대시보드
+  (위험도 생존곡선 분석근거 PDF 보고서)
+```
+
+---
+
+### 02. 기술 스택
+
+| 역할 및 종류   | 기술                                        |
+| -------------- | ------------------------------------------- |
+| 언어           | Python 3.12                                 |
+| 데이터 분석    | NumPy   Pandas   SciPy                  |
+| 시각화         | Matplotlib                                  |
+| 머신러닝       | Scikit-learn   XGBoost                    |
+| 딥러닝         | Pytorch                                     |
+| 생존 분석      | Lifelines   Scikit-survival               |
+| 설명 및 분석용 | SHAP                                        |
+| CV             | OpenCV   Pillow                           |
+| OCR            | Tesseract   OCR                           |
+| PDF 처리       | PyMuPDF                                     |
+| NLP            | Regex                                       |
+| 백엔드         | FastAPI   Pydantic   SQLAchemy          |
+| 프론트엔드     | React(Vite)   TypeScript   Tailwind CSS |
+| 데이터베이스   | PostgreSQL                                  |
+| 테스트         | Pytest   Vitest                           |
+| 배포           | Docker   Docker Compose                   |
+| 모델 관리      | MLflow                                      |
+| 버전 관리      | Git   GitHub                              |
+
+---
+
+### 03. 프로젝트 폴더 구조
+
+- Notebook에서 실험 후 검증된 코드는 src로 옮겨 재사용하는 구조
+
+```
+LifeRisk_AI/
+├── .venv/
+├── .gitignore
+├── README.md
+├── requirements.in
+├── requirements.lock.txt
+├── .env.example
+├── data/
+│   ├── raw/
+│   │   ├── nhanes/
+│   │   ├── mortality/
+│   │   └── framingham/
+│   ├── interim/
+│   ├── processed/
+│   └── synthetic/
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_preprocessing.ipynb
+│   ├── 03_eda.ipynb
+│   ├── 04_baseline_ml.ipynb
+│   ├── 05_deep_learning.ipynb
+│   ├── 06_survival_analysis.ipynb
+│   ├── 07_deep_survival.ipynb
+│   ├── 08_explainable_ai.ipynb
+│   └── 09_document_ocr.ipynb
+├── src/
+│   ├── preprocessing/
+│   ├── features/
+│   ├── training/
+│   ├── evaluation/
+│   ├── inference/
+│   ├── document/
+│   ├── recommendation/
+│   └── monitoring/
+├── artifacts/
+│   ├── models/
+│   ├── preprocessors/
+│   └── metrics/
+├── backend/
+│   └── app/
+│       ├── main.py
+│       ├── schemas/
+│       ├── routers/
+│       ├── services/
+│       └── core/
+├── frontend/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── fixtures/
+├── docs/
+│   ├── data_dictionary.md
+│   ├── data_card.md
+│   ├── model_card.md
+│   ├── architecture.md
+│   ├── experiment_log.md
+│   ├── study_notes.md
+│   └── limitations.md
+└── docker-compose.yml
+```
+
+---
+
+### 04. 주간 단순 계획
+
+#### 1주차 - 의료데이터 수집 및 전처리
+
+| 일차  | 개발 및 학습                                                                    | 결과물                        |
+| ----- | ------------------------------------------------------------------------------- | ----------------------------- |
+| DAY 1 | 개발환경 생성<br />Git 초기화프로젝트 요구사항 정의<br />Framingham 데이터 신청 | README.md<br />가상환경(venv) |
+| DAY 2 | NHANES XPT 및 사망 추적 DAT 다운로드<br />공식 코드북 열람                      | 원본 데이터                   |
+| DAY 3 | XPT 및 고정폭 DAT 읽기<br />변수선정<br />데이터 딕셔너리 작성                 | Notebook 01                   |
+| DAY 4 | SEQN 기준 병합<br />중복값 누락값 특수코드 처리                                 | Notebook 02                   |
+| DAY 5 | 연령별 성별 검사 항목별 EDA 및 이상치 분석                                      | Notebook 03                   |
+| DAY 6 | 추적기간 및 Target 정의<br />과거 조사 연도로 확장<br />데이터 분할             | 학습용  데이터               |
+| DAY 7 | 전처리 테스트<br />오류 수정                                                    | Data Card                     |
+
+#### 1주차 - 학습 통과기준
+
+- [ ] 모든 원본 파일과 출처를 기록했다.
+- [ ] 사망 추적 파일의 열 위치를 CDC 공식 읽기 스크립트와 대조했다.
+- [ ] 참가자 ID의 중복 병합이 발생하지 않는다.
+- [ ] 결측값과 실제 수치 0을 구별했다.
+- [ ] 미래에 얻어진 정보를 입력 데이터에 포함하지 않았다.
+- [ ] 학습·검증·테스트 데이터를 먼저 분리했다.
+- [ ] 각 데이터셋의 추적 기간과 사건 발생 수를 확인했다.
+
+---
+
+#### 2주차 - 머신러닝 및 딥러닝 위험 예측
+
+| 일자   | 개발 및 학습                                      | 결과물        |
+| ------ | ------------------------------------------------- | ------------- |
+| DAY 8  | 5년 위험 예측 Target 확정<br />클래스 불균형 분석 | Target 정의서 |
+| DAY 9  | Logistic Regression 모델 구현                     | Notebook 04   |
+| DAY 10 | XGBoost 구현 및 검증 데이터 기반 튜닝             | XGBoost 모델  |
+| DAY 11 | PyTorch Dataset<br />DataLoader<br />MLP 구현     | Notebook 05   |
+| DAY 12 | 학습 루프<br />역전파<br />Early Stopping 구현    | MLP 모델      |
+| DAY 13 | 성능 비교<br />확률 보정<br />SHAP 분석           | 모델 비교표   |
+| DAY 14 | 코드 오류 수정<br />단위 테스트                   | 실험 보고서   |
+
+#### 2주차 - 통과 기준
+
+- [ ] LR, XGBoost, MLP를 동일한 데이터 분할에서 비교했다.
+- [ ] 결측값 대체와 표준화는 학습 데이터에서만 fit() 했다.
+- [ ] 테스트 데이터를 모델 튜닝에 사용하지 않았다.
+- [ ] 검증 데이터로 임계값을 결정했다.
+- [ ] 정확도뿐 아니라 AUPRC와 Calibration을 확인했다.
+- [ ] 모델별 실험 조건, Seed, Hyperparameter를 기록했다.
+
+---
+
+#### 3주차 - 생존분석 및 Deep Survival Learning
+
+| 일자   | 개발 및 학습                                           | 결과물      |
+| ------ | ------------------------------------------------------ | ----------- |
+| DAY 15 | Survival Function<br />Hazard Function, Censoring 공부 | 이론 공부   |
+| DAY 16 | Kaplan-Meier 생존곡선 구현                             | 생존 곡선   |
+| DAY 17 | Cox Proportional Hazards 구현                          | Notebook 06 |
+| DAY 18 | Random Survival Forest 구현                            | 비교 모델   |
+| DAY 19 | PyTorch 기반 DeepSurv 구현                             | Notebook 07 |
+| DAY 20 | 생존확률 산출 <br />모델 평가 및 비교                  | 평가 보고서 |
+| DAY 21 | 수식 복습<br />오류 수정                               | Model Card  |
+
+#### 3주차 - 통과 기준
+
+- [ ] 중도절단 데이터를 정상적으로 처리했다.
+- [ ] Cox 모델과 DL 모델의 차이를 설명할 수 있다.
+- [ ] 위험 점수와 실제 확률을 구분했다.
+- [ ] 기준 위험함수는 학습 데이터에서만 추정했다.
+- [ ] 모든 생존확률이 0~1 사이에 있다.
+- [ ] 시간이 지날수록 생존확률이 증가하지 않는다.
+- [ ] 학습 데이터가 뒷받침하는 기간까지만 예측한다.
+- [ ] 연령별·성별 성능 차이를 검토했다.
+
+---
+
+#### 4주차 - 의료 문서 인식 및 데이터 추출
+
+| 일자   | 개발 및 학습                                   | 결과물           |
+| ------ | ---------------------------------------------- | ---------------- |
+| DAY 22 | PDF 구조<br />텍스트 PDF와 스캔 PDF 구분       | PDF 파서         |
+| DAY 23 | Tesseract OCR<br />한글 및 영어 인식 환경 구성 | OCR 모듈         |
+| DAY 24 | OpenCV 이미지 전처리 <br />회전 및 대비 보정   | 이미지 처리 모듈 |
+| DAY 25 | Regex 기반 검사 항목 및 수치 추출              | NPL 파서         |
+| DAY 26 | 의료 용어 매핑 및 검사 단위 변환               | 표준화 모듈      |
+| DAY 27 | 추출 신뢰도 및 사용자 수정 기능 설계           | 검증 모듈        |
+| DAY 28 | 검사표 테스트<br />오류 수정                   | OCR 평가 보고서  |
+
+#### 4주차 - 통과 기준
+
+- [ ] 텍스트 PDF와 스캔 PDF를 구분한다.
+- [ ] 검사 결과와 정상 참고치를 구분한다.
+- [ ] 소수점을 정확히 처리한다.
+- [ ] 검사 항목별 단위 변환 테스트가 통과한다.
+- [ ] 누락값을 임의의 정상 수치로 채우지 않는다.
+- [ ] 인식하지 못한 값은 사용자에게 확인을 요청한다.
+- [ ] 실제 개인정보가 포함된 검사표를 GitHub에 올리지 않는다.
+
+---
+
+#### 5주차 - 백엔드 프론트엔드 XAI 서비스 구현
+
+| 일자   | 개발 및 학습                                    | 결과물         |
+| ------ | ----------------------------------------------- | -------------- |
+| DAY 29 | FastAPI 프로젝트 생성<br />Pydantic Schema 작성 | API 구조       |
+| DAY 30 | 모델 로딩, 전처리, 추론 API 구현                | Prediction API |
+| DAY 31 | PDF 사진 업로드 및 문서 추출 API               | OCR API        |
+| DAY 32 |                                                 |                |
+| DAY 33 |                                                 |                |
+| DAY 34 |                                                 |                |
+| DAY 35 |                                                 |                |
