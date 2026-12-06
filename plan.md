@@ -142,7 +142,7 @@ BioScan_AI/
 ├── docs/                               # 프로젝트 기술 및 학습 문서
 │   ├── data_dictionary.md              # 데이터 변수명, 의미 및 단위 정의
 │   ├── data_card.md                    # 데이터 출처, 구성 및 이용 조건
-│   ├── model_card.md                   # 모델 성능, 목적 및 사용 제한
+│   ├── model_card.md                   # 학습된 모델 정보 및 성능
 │   ├── architecture.md                 # 전체 시스템 구조 및 설계 설명
 │   ├── experiment_log.md               # 모델별 학습 조건 및 실험 기록
 │   ├── study_notes.md                  # 코드 해석 및 개념 학습 기록
