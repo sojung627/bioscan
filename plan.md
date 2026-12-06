@@ -38,7 +38,7 @@ BioScan AI는 환자의 건강정보와 생활습관 데이터를 기반으로
 			     |
            --------------  
            |			|
-       질환 예측	    생존율 분석    
+       질환 예측	    생존율 분석  
   (LR XGBoost MLP) (Cox DeepSurv)
   				 |
         XAI 건강 개선 추천 엔진
@@ -91,11 +91,20 @@ BioScan_AI/
 │
 ├── data/                               # 전체 데이터셋 관리
 │   ├── raw/                            # 가공하지 않은 원본 데이터
-│   │   ├── nhanes/                     # NHANES 건강검진 데이터
-│   │   ├── mortality/                  # 사망 여부 및 생존 추적 데이터
-│   │   └── longitudinal/               # 미래 질환 발생 추적 데이터
+│   │   ├── nhanes/                     # 건강검진 및 혈액검사
+│   │   ├── mortality/                  # 사망 기록 및 생존 추적
+│   │   ├── framingham/					# 심혈관질환 뇌졸중 고혈압
+│   │   ├── rich_healthcare/			# 당뇨병 발생 예측
+│   │   ├── nagala/						# 당뇨병 모델 외부 검증
+│   │   └── heart_failure/              # 심부전 환자 생존분석
 │   ├── interim/                        # 전처리 과정에서 생성된 중간 데이터
 │   ├── processed/                      # 모델 학습용 최종 전처리 데이터
+│   │   ├── diabetes/					# 당뇨병 예측용
+│   │   ├── cardiovascular/				# 심혈관질환 예측용
+│   │   ├── stroke/						# 뇌졸중 예측용
+│   │   ├── hypertension/				# 고혈압 예측용
+│   │   ├── mortality/					# 전체 사망 위험 예측용
+│   │   └── heart_failure/				# 심부전 생존분석용
 │   └── synthetic/                      # 기능 검증용 가상 의료 데이터
 │
 ├── notebooks/                          # 데이터 분석 및 모델 학습 실험
