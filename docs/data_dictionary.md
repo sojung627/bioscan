@@ -1,1 +1,15 @@
 # 데이터셋 내부 변수 설명
+
+### 01. BEIJING_CVD
+
+### 02. CHARLS
+
+### 03. HEART_FAILURE
+
+### 04. MORTALITY
+
+### 05. NAGALA
+
+### 06. NHANES
+
+### 07. RICH_HEALTHCARE
