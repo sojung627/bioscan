@@ -38,7 +38,7 @@ BioScan AI는 환자의 건강정보와 생활습관 데이터를 기반으로
 			     |
            --------------  
            |			|
-       질환 예측	    생존율 분석      
+       질환 예측	    생존율 분석    
   (LR XGBoost MLP) (Cox DeepSurv)
   				 |
         XAI 건강 개선 추천 엔진
@@ -80,65 +80,111 @@ BioScan AI는 환자의 건강정보와 생활습관 데이터를 기반으로
 - Notebook에서 실험 후 검증된 코드는 src로 옮겨 재사용하는 구조
 
 ```
-LifeRisk_AI/
-├── .venv/
-├── .gitignore
-├── README.md
-├── requirements.in
-├── requirements.lock.txt
-├── .env.example
-├── data/
-│   ├── raw/
-│   │   ├── nhanes/
-│   │   ├── mortality/
-│   │   └── framingham/
-│   ├── interim/
-│   ├── processed/
-│   └── synthetic/
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_preprocessing.ipynb
-│   ├── 03_eda.ipynb
-│   ├── 04_baseline_ml.ipynb
-│   ├── 05_deep_learning.ipynb
-│   ├── 06_survival_analysis.ipynb
-│   ├── 07_deep_survival.ipynb
-│   ├── 08_explainable_ai.ipynb
-│   └── 09_document_ocr.ipynb
-├── src/
-│   ├── preprocessing/
-│   ├── features/
-│   ├── training/
-│   ├── evaluation/
-│   ├── inference/
-│   ├── document/
-│   ├── recommendation/
-│   └── monitoring/
-├── artifacts/
-│   ├── models/
-│   ├── preprocessors/
-│   └── metrics/
-├── backend/
-│   └── app/
-│       ├── main.py
-│       ├── schemas/
-│       ├── routers/
-│       ├── services/
-│       └── core/
-├── frontend/
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── fixtures/
-├── docs/
-│   ├── data_dictionary.md
-│   ├── data_card.md
-│   ├── model_card.md
-│   ├── architecture.md
-│   ├── experiment_log.md
-│   ├── study_notes.md
-│   └── limitations.md
-└── docker-compose.yml
+BioScan_AI/
+├── .venv/                              # 프로젝트 전용 Python 가상환경
+├── .gitignore                          # Git 업로드 제외 대상 설정
+├── README.md                           # 프로젝트 소개 및 실행 방법
+├── requirements.in                     # 직접 사용하는 Python 라이브러리 목록
+├── requirements.lock.txt               # 설치된 라이브러리 및 버전 기록
+├── .env                                # 환경변수 및 민감정보 관리
+├── .env.example                        # 환경변수 설정 예시
+│
+├── data/                               # 전체 데이터셋 관리
+│   ├── raw/                            # 가공하지 않은 원본 데이터
+│   │   ├── nhanes/                     # NHANES 건강검진 데이터
+│   │   ├── mortality/                  # 사망 여부 및 생존 추적 데이터
+│   │   └── longitudinal/               # 미래 질환 발생 추적 데이터
+│   ├── interim/                        # 전처리 과정에서 생성된 중간 데이터
+│   ├── processed/                      # 모델 학습용 최종 전처리 데이터
+│   └── synthetic/                      # 기능 검증용 가상 의료 데이터
+│
+├── notebooks/                          # 데이터 분석 및 모델 학습 실험
+│   ├── 01_data_exploration.ipynb       # 원본 데이터 구조 및 변수 확인
+│   ├── 02_preprocessing.ipynb          # 데이터 병합 및 전처리
+│   ├── 03_eda.ipynb                    # 탐색적 데이터 분석 및 시각화
+│   ├── 04_baseline_ml.ipynb            # 머신러닝 기준 모델 학습 및 비교
+│   ├── 05_deep_learning.ipynb          # PyTorch 딥러닝 모델 학습
+│   ├── 06_survival_analysis.ipynb      # 통계적 생존분석 모델 학습
+│   ├── 07_deep_survival.ipynb          # 딥러닝 기반 생존분석 모델 학습
+│   ├── 08_explainable_ai.ipynb         # SHAP 기반 모델 예측 근거 분석
+│   └── 09_document_ocr.ipynb           # 의료 문서 및 이미지 인식 실험
+│
+├── src/                                # AI 핵심 기능 및 재사용 모듈
+│   ├── preprocessing/                  # 결측치, 이상치, 단위 변환 처리
+│   ├── features/                       # 모델 입력 변수 생성 및 선택
+│   ├── training/                       # ML·DL·생존분석 모델 학습
+│   ├── evaluation/                     # 모델 성능 평가 및 비교
+│   ├── inference/                      # 학습된 모델을 이용한 예측
+│   ├── document/                       # PDF 파싱, OCR, 의료 정보 추출
+│   ├── recommendation/                 # 근거 기반 건강 개선 권고
+│   └── monitoring/                     # 시스템 오류 및 이상 상태 감지
+│
+├── artifacts/                          # 모델 학습 과정에서 생성된 결과물
+│   ├── models/                         # 학습 완료된 ML·DL 모델 파일
+│   ├── preprocessors/                  # 학습된 전처리기 및 인코더
+│   └── metrics/                        # 모델 평가지표 및 실험 결과
+│
+├── backend/                            # FastAPI 백엔드 서버
+│   └── app/                            # 백엔드 애플리케이션
+│       ├── main.py                     # FastAPI 서버 실행 진입점
+│       ├── schemas/                    # 요청 및 응답 데이터 형식 정의
+│       ├── routers/                    # 기능별 API 엔드포인트 관리
+│       ├── services/                   # API와 AI 모델 연결 및 업무 로직
+│       └── core/                       # 서버 설정 및 공통 기능 관리
+│
+├── frontend/                           # React 기반 사용자 인터페이스
+│
+├── tests/                              # 프로젝트 기능 및 안정성 테스트
+│   ├── unit/                           # 개별 함수 및 모듈 단위 테스트
+│   ├── integration/                    # 모델·API 등 기능 간 통합 테스트
+│   └── fixtures/                       # 테스트용 가상 검사표 및 데이터
+│
+├── docs/                               # 프로젝트 기술 및 학습 문서
+│   ├── data_dictionary.md              # 데이터 변수명, 의미 및 단위 정의
+│   ├── data_card.md                    # 데이터 출처, 구성 및 이용 조건
+│   ├── model_card.md                   # 모델 성능, 목적 및 사용 제한
+│   ├── architecture.md                 # 전체 시스템 구조 및 설계 설명
+│   ├── experiment_log.md               # 모델별 학습 조건 및 실험 기록
+│   ├── study_notes.md                  # 코드 해석 및 개념 학습 기록
+│   └── limitations.md                  # 프로젝트 한계 및 개선 방향
+│
+└── docker-compose.yml                  # 서비스별 Docker 컨테이너 통합 관리
+```
+
+#### 폴더 구분
+
+| 폴더                    | 역할                  | 저장 파일명               |
+| ----------------------- | --------------------- | ------------------------- |
+| data/raw                | 원본 데이터           | .xpt   .dat   .csv    |
+| data/interim            | 중간 가공 데이터      | merged.csv                |
+| data/processed          | 학습용 최종 데이터    | train.csv   test.csv    |
+| notebooks               | 공부 및 실험하는 코드 | .ipynb                    |
+| src                     | 실제 서비스용 코드    | .py                       |
+| artifacts/models        | 학습된 모델           | .pt   .joblib   .json |
+| artifacts/preprocessors | 학습된 전처리 객체    | scaler.joblib             |
+| artifacts/metrics       | 모델 성능 결과        | evaluation.json           |
+| docs                    | 필요한 이미지         | .png                      |
+
+#### 모델 개발부터 서비스 연결까지
+
+```
+data/raw - 원본 의료 데이터 수집
+⬇️⬇️⬇️
+data/interim   - 데이터 병합 및 중간 가공
+⬇️⬇️⬇️
+data/processed - 학습용 데이터 완성
+⬇️⬇️⬇️
+notebooks     - 알고리즘 공부 및 모델 실험
+⬇️⬇️⬇️
+src/training  - 검증된 학습 코드 모듈화
+⬇️⬇️⬇️
+artifacts     - 학습된 모델과 전처리기 저장
+⬇️⬇️⬇️
+src/inference - 저장된 모델로 예측
+⬇️⬇️⬇️
+backend  - 예측 기능을 API로 제공
+⬇️⬇️⬇️
+frontend - 사용자에게 분석 결과 제공
 ```
 
 ---
